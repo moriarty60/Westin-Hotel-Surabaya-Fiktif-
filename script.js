@@ -1,6 +1,7 @@
 /* The Westin Surabaya - animasi & interaksi (Vanilla JS, tanpa library) */
 (function () {
   'use strict';
+  window.__wl = 1; /* penanda: script.js berhasil dimuat */
   var D = document.documentElement, B = document.body;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -20,9 +21,12 @@
     else go();
     try { sessionStorage.setItem('wl', '1'); } catch (e) {}
   }
-  function onLoad() { setTimeout(start, D.classList.contains('seen') ? 0 : Math.max(0, 1100 - performance.now())); }
-  document.readyState === 'complete' ? onLoad() : addEventListener('load', onLoad);
-  setTimeout(start, 4000); /* cadangan jika gambar lambat */
+  /* Mulai setelah gambar hero siap (maks 2,5 detik) dan loader tampil minimal 0,9 detik */
+  var seen = D.classList.contains('seen'), hb = $('.hero-bg i'), m = hb && hb.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+  var img = new Promise(function (res) { if (!m) return res(); var im = new Image(); im.onload = im.onerror = res; im.src = m[1]; });
+  var min = new Promise(function (res) { setTimeout(res, seen ? 0 : 900); });
+  Promise.all([img, min]).then(start);
+  setTimeout(start, 2500); /* cadangan jika gambar sangat lambat */
 
   /* 2. Navbar sticky: berubah setelah scroll 80px */
   var nav = $('.nav'), tick = false;
